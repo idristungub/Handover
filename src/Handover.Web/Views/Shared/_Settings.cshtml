@@ -1,0 +1,10 @@
+@model (IReadOnlyList<SettingRow> Settings, IReadOnlyList<SettingChangeRow> Changes)
+<h2 class="h5">How they are set up</h2>
+<dl class="small">
+    @foreach (var setting in Model.Settings.Where(s => s.Value is not null))
+    {
+        <dt>@setting.Name</dt>
+        <dd>@setting.Value</dd>
+    }
+</dl>
+<partial name="_Changes" model="Model.Changes" />

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Handover.Web/Handover.Web.csproj" />
+  <Project Path="tests/Handover.Tests/Handover.Tests.csproj" />
+</Solution>

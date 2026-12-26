@@ -1,0 +1,21 @@
+@model NewClientForm
+@{ ViewData["Title"] = "Add client"; }
+<h1 class="h3">Add client</h1>
+<form method="post" class="card card-body form-card">
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="AccountManager" class="form-label"></label>
+        <input asp-for="AccountManager" class="form-control" />
+        <span asp-validation-for="AccountManager" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="TargetGoLiveOn" class="form-label"></label>
+        <input asp-for="TargetGoLiveOn" class="form-control" />
+        <span asp-validation-for="TargetGoLiveOn" class="text-danger"></span>
+    </div>
+    <div><button class="btn btn-primary">Add client</button> <a class="btn btn-link" asp-action="Index">Cancel</a></div>
+</form>

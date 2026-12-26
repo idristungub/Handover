@@ -1,0 +1,15 @@
+@model IReadOnlyList<SettingChangeRow>
+<h2 class="h5">Recent changes</h2>
+@if (Model.Count == 0)
+{
+    <p class="small text-secondary">No changes yet.</p>
+}
+<ul class="small list-unstyled">
+    @foreach (var change in Model)
+    {
+        <li class="mb-2">
+            <strong>@change.SettingName</strong>: @(change.OldValue ?? "empty") → @(change.NewValue ?? "empty")
+            <div class="text-secondary">@change.ChangedBy, @UkTime.Show(change.ChangedAtUtc)</div>
+        </li>
+    }
+</ul>

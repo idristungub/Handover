@@ -1,0 +1,44 @@
+@{
+    var section = ViewContext.RouteData.Values["controller"] as string;
+}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Handover</title>
+    <link rel="icon" href="~/icon.svg" />
+    <link rel="stylesheet" href="~/lib/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="navbar navbar-expand navbar-dark brand-bar">
+        <div class="container flex-wrap">
+            <a class="navbar-brand fw-semibold" href="~/">Handover</a>
+            @if (User.Identity!.IsAuthenticated)
+            {
+                <nav class="navbar-nav me-auto" aria-label="Main">
+                    <a class="nav-link @(section == "Tickets" ? "active" : "")" asp-controller="Tickets" asp-action="Index">Tickets</a>
+                    <a class="nav-link @(section == "Clients" ? "active" : "")" asp-controller="Clients" asp-action="Index">Clients</a>
+                </nav>
+                <form asp-controller="Account" asp-action="Logout" class="text-white">
+                    @User.Identity.Name
+                    <button class="btn btn-sm btn-outline-light ms-2">Log out</button>
+                </form>
+            }
+        </div>
+    </header>
+    <main class="container py-4">
+        @if (TempData["Message"] is string message)
+        {
+            <div class="alert alert-success" role="status">@message</div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-danger" role="alert">@error</div>
+        }
+        @RenderBody()
+    </main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

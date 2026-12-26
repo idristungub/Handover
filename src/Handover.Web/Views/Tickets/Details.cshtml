@@ -1,0 +1,62 @@
+@model TicketPage
+@{
+    var ticket = Model.Details.Ticket;
+    var version = Convert.ToBase64String(ticket.Version);
+    var isOverdue = Model.TimeLeft < TimeSpan.Zero;
+    ViewData["Title"] = $"Ticket {ticket.TicketId}";
+}
+<h1 class="h3">@ticket.TicketId: @ticket.Title</h1>
+<p>
+    <span class="badge text-bg-secondary">@ticket.Status</span>
+    <span class="badge @(isOverdue ? "text-bg-danger" : "text-bg-success")">@TicketClock.Describe(Model.TimeLeft)</span>
+    @(ticket.Priority switch { 1 => "High", 2 => "Medium", _ => "Low" }) priority.
+    @if (ticket.WaitingSinceUtc is not null)
+    {
+        <text>The clock is stopped until the client replies.</text>
+    }
+    else
+    {
+        <text>Due @UkTime.Show(ticket.DueAtUtc).</text>
+    }
+</p>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card card-body mb-4">
+            <p class="keep-lines">@ticket.Description</p>
+            <p class="small text-secondary mb-0">Raised by @ticket.RaisedBy, @UkTime.Show(ticket.RaisedAtUtc)</p>
+        </div>
+        @foreach (var note in Model.Details.Notes)
+        {
+            <div class="border-start border-3 ps-3 mb-3">
+                <div class="keep-lines">@note.Body</div>
+                <div class="small text-secondary">@note.Author, @UkTime.Show(note.CreatedAtUtc)</div>
+            </div>
+        }
+        <form method="post" class="card card-body">
+            <input type="hidden" name="Version" value="@version" />
+            <label class="form-label" for="note">Note</label>
+            <textarea class="form-control mb-3" id="note" name="Note" rows="3" maxlength="1900" required></textarea>
+            <div>
+                <button class="btn btn-outline-primary" asp-action="AddNote" asp-route-id="@ticket.TicketId">Add note</button>
+                @if (ticket.ResolvedAtUtc is null)
+                {
+                    if (ticket.WaitingSinceUtc is null)
+                    {
+                        <button class="btn btn-outline-primary" asp-action="Wait" asp-route-id="@ticket.TicketId">Wait for client</button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-outline-primary" asp-action="Resume" asp-route-id="@ticket.TicketId">Client replied</button>
+                    }
+                    <button class="btn btn-success" asp-action="Resolve" asp-route-id="@ticket.TicketId">Resolve</button>
+                }
+            </div>
+        </form>
+    </div>
+    <div class="col-lg-5">
+        <div class="card card-body">
+            <p class="mb-2"><a asp-controller="Clients" asp-action="Details" asp-route-id="@ticket.ClientId">@ticket.ClientName</a><br /><span class="small text-secondary">Account manager: @ticket.AccountManager</span></p>
+            <partial name="_Settings" model="(Model.Details.Settings, Model.Details.Changes)" />
+        </div>
+    </div>
+</div>

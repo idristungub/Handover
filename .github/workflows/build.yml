@@ -1,0 +1,31 @@
+name: Build and test
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          # Only used by this temporary test server.
+          MSSQL_SA_PASSWORD: Temporary-Test-1
+        ports: ["1433:1433"]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Temporary-Test-1 -Q 'SELECT 1'"
+          --health-interval 5s
+          --health-retries 20
+    env:
+      HANDOVER_TEST_SERVER: Server=localhost;User Id=sa;Password=Temporary-Test-1;TrustServerCertificate=true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build Handover.slnx -c Release
+      - run: dotnet test Handover.slnx -c Release --no-build

@@ -1,0 +1,61 @@
+@model ClientDetails
+@{
+    var client = Model.Client;
+    ViewData["Title"] = client.Name;
+}
+<h1 class="h3">@client.Name</h1>
+<p class="text-secondary">
+    Account manager: @client.AccountManager.
+    @if (client.IsLive)
+    {
+        <text>Live since @client.WentLiveOn!.Value.ToString("d MMM yyyy"), signed off by @client.SignedOffBy.</text>
+    }
+    else
+    {
+        <text>Target go-live: @client.TargetGoLiveOn.ToString("d MMM yyyy").</text>
+    }
+</p>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <form asp-action="SaveSettings" asp-route-id="@client.ClientId" class="card card-body">
+            <h2 class="h5">Settings</h2>
+            @for (var i = 0; i < Model.Settings.Count; i++)
+            {
+                var setting = Model.Settings[i];
+                <div class="mb-3">
+                    <label class="form-label mb-0" for="setting-@setting.SettingId">@setting.Name @(setting.IsRequired ? "(required)" : "")</label>
+                    <div class="form-text mt-0 mb-1" id="help-@setting.SettingId">@setting.HelpText</div>
+                    <input type="hidden" name="settings[@i].SettingId" value="@setting.SettingId" />
+                    <input class="form-control" id="setting-@setting.SettingId" name="settings[@i].Value" value="@setting.Value"
+                           maxlength="200" aria-describedby="help-@setting.SettingId" />
+                </div>
+            }
+            <div><button class="btn btn-primary">Save settings</button></div>
+        </form>
+    </div>
+    <div class="col-lg-5">
+        @if (client.IsLive)
+        {
+            <div class="card card-body mb-4">
+                <div class="d-flex justify-content-between"><h2 class="h5">Tickets</h2><a asp-controller="Tickets" asp-action="Create" asp-route-clientId="@client.ClientId">Raise ticket</a></div>
+                <ul class="list-unstyled mb-0">
+                    @foreach (var ticket in Model.Tickets)
+                    {
+                        <li><a asp-controller="Tickets" asp-action="Details" asp-route-id="@ticket.TicketId">@ticket.TicketId: @ticket.Title</a> <span class="text-secondary small">@ticket.Status</span></li>
+                    }
+                </ul>
+            </div>
+        }
+        else
+        {
+            <form asp-action="GoLive" asp-route-id="@client.ClientId" class="card card-body mb-4">
+                <h2 class="h5">Go live</h2>
+                <p class="small">Save every required setting first. After this, support takes over and tickets can be raised.</p>
+                <label class="form-label" for="signedOffBy">Signed off by (at the client)</label>
+                <input class="form-control mb-3" id="signedOffBy" name="signedOffBy" maxlength="100" required />
+                <div><button class="btn btn-success">Go live</button></div>
+            </form>
+        }
+        <div class="card card-body"><partial name="_Changes" model="Model.Changes" /></div>
+    </div>
+</div>

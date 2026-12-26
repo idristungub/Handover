@@ -1,0 +1,32 @@
+@model IReadOnlyList<ClientRow>
+@{ ViewData["Title"] = "Clients"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Clients</h1>
+    <a class="btn btn-primary" asp-action="Create">Add client</a>
+</div>
+<div class="table-responsive bg-white border rounded">
+    <table class="table mb-0 align-middle">
+        <thead><tr><th>Client</th><th>Account manager</th><th>Go-live</th><th>Setup</th><th>Open tickets</th></tr></thead>
+        <tbody>
+            @foreach (var client in Model)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@client.ClientId">@client.Name</a></td>
+                    <td>@client.AccountManager</td>
+                    <td>@((client.WentLiveOn ?? client.TargetGoLiveOn).ToString("d MMM yyyy")) @(client.IsLive ? "" : "(target)")</td>
+                    <td>
+                        @if (client.IsLive)
+                        {
+                            <span class="badge text-bg-success">Live</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-warning">@client.DoneCount of @client.RequiredCount done</span>
+                        }
+                    </td>
+                    <td>@(client.IsLive ? client.OpenTickets : "")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

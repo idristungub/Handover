@@ -1,0 +1,31 @@
+@model NewTicketForm
+@{ ViewData["Title"] = "Raise ticket"; }
+<h1 class="h3">Raise ticket</h1>
+<form method="post" class="card card-body form-card">
+    <div class="mb-3">
+        <label asp-for="ClientId" class="form-label"></label>
+        <select asp-for="ClientId" class="form-select" asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(ViewBag.Clients, "ClientId", "Name"))"><option value="">Choose</option></select>
+        <span asp-validation-for="ClientId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Priority" class="form-label"></label>
+        <select asp-for="Priority" class="form-select">
+            <option value="">Choose</option>
+            <option value="1">High: they cannot work (4 working hours)</option>
+            <option value="2">Medium: there is a way round it (1 working day)</option>
+            <option value="3">Low: a question or small problem (3 working days)</option>
+        </select>
+        <span asp-validation-for="Priority" class="text-danger"></span>
+    </div>
+    <div><button class="btn btn-primary">Raise ticket</button> <a class="btn btn-link" asp-action="Index">Cancel</a></div>
+</form>

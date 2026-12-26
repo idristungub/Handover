@@ -1,0 +1,7 @@
+/* Only what Bootstrap does not already do. */
+body { background: #f5f6f8; }
+.brand-bar { background: #2b3a67; }
+.login-card { max-width: 380px; }
+.form-card { max-width: 560px; }
+.keep-lines { white-space: pre-line; overflow-wrap: anywhere; }
+[v-cloak] { display: none; }

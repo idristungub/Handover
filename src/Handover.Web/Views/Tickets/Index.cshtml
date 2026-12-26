@@ -1,0 +1,42 @@
+@{ ViewData["Title"] = "Tickets"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Open tickets</h1>
+    <a class="btn btn-primary" asp-action="Create">Raise ticket</a>
+</div>
+@* Vue treats everything in this div as a template, so never write user data into it from Razor. *@
+<div id="board" data-url="@Url.Action("BoardData")" data-details="@Url.Action("Details")" v-cloak>
+    <div class="row g-2 mb-3">
+        <div class="col-sm-5"><label class="form-label" for="search">Search</label><input id="search" class="form-control" v-model="search" placeholder="Client or title" /></div>
+        <div class="col-sm-4">
+            <label class="form-label" for="show">Show</label>
+            <select id="show" class="form-select" v-model="show">
+                <option value="all">All open tickets</option>
+                <option value="overdue">Overdue</option>
+                <option value="ours">With us</option>
+                <option value="waiting">Waiting for client</option>
+            </select>
+        </div>
+    </div>
+    <div v-if="error" class="alert alert-danger" role="alert">{{ error }}</div>
+    <p class="text-secondary" role="status">{{ shown.length }} of {{ tickets.length }} tickets, {{ overdueCount }} overdue</p>
+    <div class="table-responsive bg-white border rounded">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Ticket</th><th>Client</th><th>Priority</th><th>Status</th><th>Due</th><th>Working time</th></tr></thead>
+            <tbody>
+                <tr v-for="ticket in shown" :key="ticket.ticketId">
+                    <td><a :href="detailsUrl + '/' + ticket.ticketId">{{ ticket.ticketId }}: {{ ticket.title }}</a></td>
+                    <td>{{ ticket.clientName }}</td>
+                    <td>{{ priorities[ticket.priority] }}</td>
+                    <td>{{ ticket.status }}</td>
+                    <td>{{ ticket.isWaiting ? 'Paused' : ticket.due }}</td>
+                    <td><span class="badge" :class="ticket.isOverdue ? 'text-bg-danger' : ticket.isWaiting ? 'text-bg-secondary' : 'text-bg-success'">{{ ticket.timeLeft }}</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<noscript><p>This page needs JavaScript.</p></noscript>
+@section Scripts {
+    <script src="~/lib/vue.global.prod.js" asp-append-version="true"></script>
+    <script src="~/board.js" asp-append-version="true"></script>
+}
